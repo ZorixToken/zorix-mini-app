@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100b24">
+<title>ZORIX - Tap & Earn</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#100b24,#211044,#100b24);color:white;font-family:Arial,sans-serif;min-height:100vh}
+.app{max-width:480px;margin:auto;padding:20px 17px 30px}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;font-weight:900;letter-spacing:3px;color:#c9a5ff}
+select{background:#30204d;color:white;border:1px solid #7450a5;border-radius:10px;padding:9px}
+.subtitle{text-align:center;color:#bca9d9;font-size:13px;margin-top:8px}
+.balance{text-align:center;margin:25px 0 15px}
+.balance small{color:#bca9d9}
+.balance h1{font-size:38px;margin:8px 0;color:#f3d8ff}
+.coin-area{display:flex;justify-content:center;margin:22px 0}
+.coin{width:205px;height:205px;border-radius:50%;border:7px solid #b68cff;background:radial-gradient(circle at 35% 25%,#e9c9ff,#9145df 48%,#481a91 80%);box-shadow:0 0 35px #a34dff, inset 0 0 22px #f2d9ff;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;transition:.08s}
+.coin:active{transform:scale(.94)}
+.coin span{font-size:66px;font-weight:1000;text-shadow:0 5px 12px #42136d}
+.energy{display:flex;justify-content:space-between;color:#d9c6f5;font-size:13px;margin:15px 2px 8px}
+.bar{height:10px;background:#392653;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:100%;background:linear-gradient(90deg,#8c4de0,#e2a9ff);transition:width .2s}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:25px}
+.nav button,.action{border:1px solid #68469a;background:#291b42;color:white;border-radius:13px;padding:13px 5px;font-weight:bold}
+.nav button.active{background:#7540b6}
+.panel{margin-top:15px;background:#211638;border:1px solid #4d356c;border-radius:16px;padding:17px}
+.panel h3{margin:0 0 12px;color:#e3c8ff}
+.panel p{color:#c5b3dd;font-size:14px;line-height:1.5}
+.action{width:100%;background:linear-gradient(90deg,#7136b5,#a34ce0);margin-top:10px;font-size:15px}
+.hidden{display:none}
+footer{text-align:center;color:#8f7ba9;font-size:11px;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="logo">✦ ZORIX</div>
+<select id="language" aria-label="Language">
+<option value="en">🇬🇧 English</option>
+<option value="ar">🇩🇿 العربية</option>
+<option value="ru">🇷🇺 Русский</option>
+</select>
+</header>
+
+<div class="subtitle" id="subtitle">TAP • EARN • LEVEL UP</div>
+
+<div class="balance">
+<small id="balanceLabel">YOUR ZORIX POINTS</small>
+<h1 id="points">0</h1>
+<small id="pointsLabel">Points</small>
+</div>
+
+<div class="coin-area">
+<div class="coin" id="coin"><span>Z</span></div>
+</div>
+
+<div class="energy">
+<span id="energyLabel">⚡ Energy</span>
+<span id="energyText">1000 / 1000</span>
+</div>
+<div class="bar"><div class="fill" id="energyFill"></div></div>
+
+<div class="nav">
+<button class="active" data-page="home" id="homeTab">🏠 Home</button>
+<button data-page="daily" id="dailyTab">🎁 Daily</button>
+<button data-page="tasks" id="tasksTab">📋 Tasks</button>
+</div>
+
+<section class="panel" id="homePanel">
+<h3 id="welcome">Welcome to ZORIX!</h3>
+<p id="tapText">Tap the ZORIX coin to collect points.</p>
+</section>
+
+<section class="panel hidden" id="dailyPanel">
+<h3 id="dailyTitle">🎁 Daily reward</h3>
+<p id="dailyText">Come back every day to collect your reward.</p>
+<button class="action" id="dailyButton">Claim daily reward</button>
+</section>
+
+<section class="panel hidden" id="tasksPanel">
+<h3 id="tasksTitle">📋 Tasks</h3>
+<p id="taskText">More tasks are coming soon.</p>
+</section>
+
+<footer>ZORIX • TAP & EARN<br>Game points are not cryptocurrency tokens.</footer>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+const translations = {
+en:{
+subtitle:"TAP • EARN • LEVEL UP",balance:"YOUR ZORIX POINTS",points:"Points",energy:"⚡ Energy",
+home:"🏠 Home",daily:"🎁 Daily",tasks:"📋 Tasks",welcome:"Welcome to ZORIX!",
+tap:"Tap the ZORIX coin to collect points.",dailyTitle:"🎁 Daily reward",
+dailyText:"Come back every day to collect your reward.",claim:"Claim daily reward",
+claimed:"You already claimed today's reward!",success:"Daily reward collected: +500 points!",
+tasksTitle:"📋 Tasks",taskText:"More tasks are coming soon."
+},
+ar:{
+subtitle:"اضغط • اجمع • ارتقِ",balance:"رصيد نقاط ZORIX",points:"نقطة",energy:"⚡ الطاقة",
+home:"🏠 الرئيسية",daily:"🎁 يومي",tasks:"📋 المهام",welcome:"مرحباً بك في ZORIX!",
+tap:"اضغط على عملة ZORIX لجمع النقاط.",dailyTitle:"🎁 المكافأة اليومية",
+dailyText:"عد كل يوم للحصول على مكافأتك.",claim:"استلم المكافأة اليومية",
+claimed:"لقد استلمت مكافأة اليوم بالفعل!",success:"تم استلام 500 نقطة!",
+tasksTitle:"📋 المهام",taskText:"المزيد من المهام قريباً."
+},
+ru:{
+subtitle:"НАЖИМАЙ • СОБИРАЙ • РАЗВИВАЙСЯ",balance:"ВАШИ ОЧКИ ZORIX",points:"Очков",energy:"⚡ Энергия",
+home:"🏠 Главная",daily:"🎁 Бонус",tasks:"📋 Задания",welcome:"Добро пожаловать в ZORIX!",
+tap:"Нажимайте на монету ZORIX, чтобы собирать очки.",dailyTitle:"🎁 Ежедневная награда",
+dailyText:"Заходите каждый день и получайте награду.",claim:"Получить награду",
+claimed:"Вы уже получили награду сегодня!",success:"Получено 500 очков!",
+tasksTitle:"📋 Задания",taskText:"Скоро появятся новые задания."
+}
+};
+
+let points = Number(localStorage.getItem("zorix_points") || 0);
+let energy = Number(localStorage.getItem("zorix_energy") || 1000);
+let lastTime = Number(localStorage.getItem("zorix_time") || Date.now());
+energy = Math.min(1000, energy + Math.floor((Date.now()-lastTime)/3000));
+let lang = localStorage.getItem("zorix_lang") || "en";
+
+const $ = id => document.getElementById(id);
+function save(){
+localStorage.setItem("zorix_points",points);
+localStorage.setItem("zorix_energy",energy);
+localStorage.setItem("zorix_time",Date.now());
+}
+function render(){
+$("points").textContent=points.toLocaleString();
+$("energyText").textContent=energy+" / 1000";
+$("energyFill").style.width=(energy/1000*100)+"%";
+}
+function setLanguage(value){
+lang=value;
+localStorage.setItem("zorix_lang",lang);
+const t=translations[lang];
+document.documentElement.lang=lang;
+document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+$("subtitle").textContent=t.subtitle;
+$("balanceLabel").textContent=t.balance;
+$("pointsLabel").textContent=t.points;
+$("energyLabel").textContent=t.energy;
+$("homeTab").textContent=t.home;
+$("dailyTab").textContent=t.daily;
+$("tasksTab").textContent=t.tasks;
+$("welcome").textContent=t.welcome;
+$("tapText").textContent=t.tap;
+$("dailyTitle").textContent=t.dailyTitle;
+$("dailyText").textContent=t.dailyText;
+$("dailyButton").textContent=t.claim;
+$("tasksTitle").textContent=t.tasksTitle;
+$("taskText").textContent=t.taskText;
+}
+$("language").value=lang;
+$("language").addEventListener("change",e=>setLanguage(e.target.value));
+
+$("coin").addEventListener("click",()=>{
+if(energy<=0)return;
+points++;
+energy--;
+save();render();
+tg?.HapticFeedback?.impactOccurred("light");
+});
+
+document.querySelectorAll(".nav button").forEach(button=>{
+button.addEventListener("click",()=>{
+document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+["home","daily","tasks"].forEach(page=>{
+$(page+"Panel").classList.toggle("hidden",page!==button.dataset.page);
+});
+});
+});
+
+$("dailyButton").addEventListener("click",()=>{
+const today=new Date().toISOString().slice(0,10);
+if(localStorage.getItem("zorix_daily")===today){
+alert(translations[lang].claimed);return;
+}
+localStorage.setItem("zorix_daily",today);
+points+=500;save();render();
+alert(translations[lang].success);
+});
+
+setInterval(()=>{
+if(energy<1000){energy=Math.min(1000,energy+1);save();render();}
+},3000);
+
+setLanguage(lang);
+render();
+</script>
+</body>
+</html>
