@@ -228,15 +228,25 @@ $(page+"Panel").classList.toggle("hidden",page!==button.dataset.page);
 });
 });
 
-$("dailyButton").addEventListener("click",()=>{
-const today=new Date().toISOString().slice(0,10);
-if(localStorage.getItem("zorix_daily")===today){
-alert(translations[lang].claimed);return;
-}
-localStorage.setItem("zorix_daily",today);
-points+=500;save();render();
-alert(translations[lang].success);
+
+$("dailyButton").addEventListener("click", async ()=>{
+  try {
+    const result = await zorixAPI("daily");
+
+    points = result.points;
+    energy = result.energy;
+
+    render();
+    alert(translations[lang].success);
+  } catch (error) {
+    if (error.message === "already_claimed") {
+      alert(translations[lang].claimed);
+    } else {
+      alert(error.message);
+    }
+  }
 });
+
 
 setInterval(()=>{
 if(energy<1000){energy=Math.min(1000,energy+1);save();render();}
