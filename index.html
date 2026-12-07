@@ -122,6 +122,40 @@ tasksTitle:"📋 Задания",taskText:"Скоро появятся новы�
 }
 };
 
+const API_URL = "https://rzwmnfzmgjkjzchtosgw.supabase.co/functions/v1/zorix-api";
+
+// ضع مفتاح Supabase Publishable Key هنا، ولا تضع Service Role Key
+const SUPABASE_KEY = "ضع_المفتاح_العام_هنا";
+
+async function zorixAPI(action, taps = 1) {
+  const initData = tg?.initData;
+
+  if (!initData) {
+    throw new Error("Please open ZORIX inside Telegram");
+  }
+
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY
+    },
+    body: JSON.stringify({
+      initData,
+      action,
+      taps
+    })
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || result.success === false) {
+    throw new Error(result.error || result.message || "Server error");
+  }
+
+  return result;
+}
+
 let points = Number(localStorage.getItem("zorix_points") || 0);
 let energy = Number(localStorage.getItem("zorix_energy") || 1000);
 let lastTime = Number(localStorage.getItem("zorix_time") || Date.now());
