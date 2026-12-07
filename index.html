@@ -163,14 +163,11 @@ let lang = localStorage.getItem("zorix_lang") || "en";
 
 const $ = id => document.getElementById(id);
 
+
 function save(){
   localStorage.setItem("zorix_lang", lang);
 }
-
-localStorage.setItem("zorix_points",points);
-localStorage.setItem("zorix_energy",energy);
-localStorage.setItem("zorix_time",Date.now());
-}
+  
 function render(){
 $("points").textContent=points.toLocaleString();
 $("energyText").textContent=energy+" / 1000";
