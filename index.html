@@ -156,14 +156,17 @@ async function zorixAPI(action, taps = 1) {
   return result;
 }
 
-let points = Number(localStorage.getItem("zorix_points") || 0);
-let energy = Number(localStorage.getItem("zorix_energy") || 1000);
-let lastTime = Number(localStorage.getItem("zorix_time") || Date.now());
-energy = Math.min(1000, energy + Math.floor((Date.now()-lastTime)/3000));
+
+let points = 0;
+let energy = 1000;
 let lang = localStorage.getItem("zorix_lang") || "en";
 
 const $ = id => document.getElementById(id);
+
 function save(){
+  localStorage.setItem("zorix_lang", lang);
+}
+
 localStorage.setItem("zorix_points",points);
 localStorage.setItem("zorix_energy",energy);
 localStorage.setItem("zorix_time",Date.now());
