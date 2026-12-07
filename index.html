@@ -268,7 +268,9 @@ async function syncGame(){
 }
 
 
-setInterval(syncGame, 15000);
+setLanguage(lang);
+render();
+syncGame();
 
 
 setLanguage(lang);
