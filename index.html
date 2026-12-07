@@ -246,17 +246,27 @@ $("dailyButton").addEventListener("click", async ()=>{
 
 
 
+
 async function syncGame(){
   try {
     const result = await zorixAPI("sync");
+
+    alert("SUPABASE RESPONSE:\n" + JSON.stringify(result));
+
+    if (typeof result.points !== "number" ||
+        typeof result.energy !== "number") {
+      throw new Error("Server response has no valid points or energy");
+    }
+
     points = result.points;
     energy = result.energy;
     render();
-    alert("ZORIX connected successfully!");
+
   } catch (error) {
     alert("ZORIX ERROR: " + error.message);
   }
 }
+
 
 setInterval(syncGame, 15000);
 
