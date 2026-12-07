@@ -252,8 +252,9 @@ async function syncGame(){
     points = result.points;
     energy = result.energy;
     render();
+    alert("ZORIX connected successfully!");
   } catch (error) {
-    console.error("ZORIX sync:", error);
+    alert("ZORIX ERROR: " + error.message);
   }
 }
 
