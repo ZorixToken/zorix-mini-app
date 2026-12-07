@@ -248,9 +248,20 @@ $("dailyButton").addEventListener("click", async ()=>{
 });
 
 
-setInterval(()=>{
-if(energy<1000){energy=Math.min(1000,energy+1);save();render();}
-},3000);
+
+async function syncGame(){
+  try {
+    const result = await zorixAPI("sync");
+    points = result.points;
+    energy = result.energy;
+    render();
+  } catch (error) {
+    console.error("ZORIX sync:", error);
+  }
+}
+
+setInterval(syncGame, 15000);
+
 
 setLanguage(lang);
 render();
