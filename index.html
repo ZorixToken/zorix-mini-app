@@ -200,13 +200,23 @@ $("taskText").textContent=t.taskText;
 $("language").value=lang;
 $("language").addEventListener("change",e=>setLanguage(e.target.value));
 
-$("coin").addEventListener("click",()=>{
-if(energy<=0)return;
-points++;
-energy--;
-save();render();
-tg?.HapticFeedback?.impactOccurred("light");
+
+$("coin").addEventListener("click", async ()=>{
+  if (energy <= 0) return;
+
+  try {
+    const result = await zorixAPI("tap", 1);
+
+    points = result.points;
+    energy = result.energy;
+
+    render();
+    tg?.HapticFeedback?.impactOccurred("light");
+  } catch (error) {
+    alert(error.message);
+  }
 });
+
 
 document.querySelectorAll(".nav button").forEach(button=>{
 button.addEventListener("click",()=>{
